@@ -37,11 +37,19 @@ class _HistoryPageState extends State<HistoryPage> {
       child: Scaffold(
         backgroundColor: const Color(0xFFFFF5F8),
         appBar: AppBar(
-          title: Text("Moja Historia", style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 24)),
           centerTitle: true,
           backgroundColor: const Color(0xFFE91E63),
           foregroundColor: Colors.white,
           elevation: 0,
+          title: const Text(
+            "Moja Historia",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.3,
+            ),
+          ),
           bottom: const TabBar(
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
