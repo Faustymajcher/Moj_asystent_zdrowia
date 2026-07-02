@@ -148,48 +148,45 @@ class _MedicinesPageState extends State<MedicinesPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF5F8),
       appBar: AppBar(
-        centerTitle: true,
         backgroundColor: const Color(0xFFE91E63),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
+        centerTitle: true,
+        title: const Text(
           "Moje leki",
-          style: GoogleFonts.poppins(
-            fontSize: 32,
-            fontWeight: FontWeight.w700,
+          style: TextStyle(
             color: Colors.white,
-            letterSpacing: 1,
+            fontSize: 26,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
           ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ListView.builder(
-          itemCount: widget.medicines.length,
-          itemBuilder: (context, index) {
-            final medicine = widget.medicines[index];
-            final status = getMedicineStatus(medicine);
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 15),
-              child: medicineCard(
-                icon: Icons.medication,
-                name: medicine["name"],
-                hour: medicine["hour"],
-                color: status == "Przyjęto"
-                    ? Colors.green
-                    : status == "Do przyjęcia"
-                    ? Colors.red
-                    : Colors.orange,
-              ),
-            );
-          },
-        ),
-      ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: const Color(0xFFE91E63),
+        foregroundColor: Colors.white,
         onPressed: addMedicine,
         child: const Icon(Icons.add),
       ),
+      body: widget.medicines.isEmpty
+          ? const Center(child: Text("Brak leków"))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: widget.medicines.length,
+              itemBuilder: (context, index) {
+                final medicine = widget.medicines[index];
+                final status = getMedicineStatus(medicine);
+
+                return medicineCard(
+                  icon: Icons.medication,
+                  name: medicine["name"],
+                  hour: medicine["hour"],
+                  color: status == "Przyjęto"
+                      ? Colors.green
+                      : status == "Do przyjęcia"
+                      ? Colors.red
+                      : Colors.orange,
+                );
+              },
+            ),
     );
   }
 
@@ -205,104 +202,140 @@ class _MedicinesPageState extends State<MedicinesPage> {
 
     final status = getMedicineStatus(medicine);
 
-    return Card(
-      elevation: 8,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: color.withOpacity(0.15),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 24,
-                      color: Colors.black87,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    "🕒 $hour",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    status == "Przyjęto"
-                        ? "✅ Przyjęto"
-                        : status == "Do przyjęcia"
-                        ? "🔴 Do przyjęcia"
-                        : "🟡 Oczekuje",
-                    style: GoogleFonts.poppins(
-                      color: status == "Przyjęto"
-                          ? Colors.green
-                          : status == "Do przyjęcia"
-                          ? Colors.red
-                          : Colors.orange,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Card(
+        elevation: 10,
+        shadowColor: Colors.pink.withOpacity(0.2),
+        color: Colors.white, 
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24), 
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                backgroundColor: color.withOpacity(0.15),
+                child: Icon(icon, color: color),
               ),
-            ),
-            Column(
-              children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE91E63),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                  ),
-                  onPressed: medicine["taken"]
-                      ? null
-                      : () async {
-                          setState(() {
-                            medicine["taken"] = true;
-                          });
-                          widget.saveMedicines();
-                        },
-                  child: Text(medicine["taken"] ? "Przyjęto" : "Potwierdź"),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.blue),
-                      onPressed: () {
-                        editMedicine(medicine);
-                      },
+                    Text(
+                      name,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16, 
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () {
-                        setState(() {
-                          widget.medicines.remove(medicine);
-                        });
-                        widget.saveMedicines();
-                      },
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.access_time,
+                          size: 20,
+                          color: Colors.grey,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          hour,
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey[700],
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            status == "Przyjęto"
+                                ? Icons.check_circle
+                                : status == "Do przyjęcia"
+                                    ? Icons.warning
+                                    : Icons.schedule,
+                            size: 14,
+                            color: color,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            status,
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: color,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ],
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined, color: Colors.blue),
+                        onPressed: () {
+                          editMedicine(medicine);
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        onPressed: () {
+                          setState(() {
+                            widget.medicines.remove(medicine);
+                          });
+                          widget.saveMedicines();
+                        },
+                      ),
+                    ],
+                  ),
+                  if (!medicine["taken"])
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE91E63),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 0),
+                        minimumSize: const Size(0, 36),
+                      ),
+                      onPressed: () async {
+                        setState(() {
+                          medicine["taken"] = true;
+                        });
+                        widget.saveMedicines();
+                      },
+                      child: const Text("Potwierdź",
+                          style: TextStyle(fontSize: 12)),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

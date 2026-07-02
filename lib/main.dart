@@ -93,6 +93,12 @@ class _HomePageState extends State<HomePage> {
       body: pages[selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
+        backgroundColor: selectedIndex == 1
+            ? const Color.fromARGB(255, 49, 132, 199).withOpacity(0.15)
+            : null,
+        indicatorColor: selectedIndex == 1
+            ? const Color.fromARGB(255, 49, 132, 199).withOpacity(0.4)
+            : null,
         onDestinationSelected: (index) {
           setState(() {
             selectedIndex = index;

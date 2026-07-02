@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../baza/baza_danych.dart';
+import '../baza/profile_storage.dart';
 import '../modele/woda_wpis.dart';
 
 class WaterPage extends StatefulWidget {
@@ -13,8 +13,9 @@ class WaterPage extends StatefulWidget {
 
 class _WaterPageState extends State<WaterPage> {
   int _waterTarget = 2000;
-  double _weight = 70.0;
   List<WodaWpis> _todayDrinks = [];
+
+  final Color _blueWaterColor = const Color.fromARGB(255, 49, 132, 199);
 
   String get _todayDate {
     DateTime now = DateTime.now();
@@ -36,12 +37,15 @@ class _WaterPageState extends State<WaterPage> {
   }
 
   Future<void> _loadSettingsAndData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final storage = ProfileStorage();
+    double savedGoal = await storage.loadWaterGoal();
 
-    // Waga i cel zostają w SharedPreferences (to ustawienia)
     setState(() {
-      _weight = prefs.getDouble('user_weight') ?? 70.0;
-      _waterTarget = (_weight * 35).round();
+      if (savedGoal > 0) {
+        _waterTarget = (savedGoal * 1000).toInt();
+      } else {
+        _waterTarget = 2000;
+      }
     });
 
     _refreshDrinks();
@@ -96,7 +100,7 @@ class _WaterPageState extends State<WaterPage> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE91E63), // Kolor aplikacji
+              backgroundColor: _blueWaterColor,
               foregroundColor: Colors.white,
             ),
             onPressed: () {
@@ -119,22 +123,25 @@ class _WaterPageState extends State<WaterPage> {
     if (progress > 1.0) progress = 1.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF5F8), // Tło aplikacji
+      backgroundColor: const Color(0xFFF0F8FF), 
       appBar: AppBar(
-        title: Text(
-          "Nawodnienie",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 32),
-        ),
+        backgroundColor: _blueWaterColor,
         centerTitle: true,
-        backgroundColor: const Color(0xFFE91E63),
-        foregroundColor: Colors.white,
-        elevation: 0,
+        title: const Text(
+          "Nawodnienie",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 26,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
+          ),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
-            const SizedBox(height: 10),
+            const Spacer(),
             Stack(
               alignment: Alignment.center,
               children: [
@@ -144,10 +151,8 @@ class _WaterPageState extends State<WaterPage> {
                   child: CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 15,
-                    backgroundColor: const Color(0xFFE91E63).withOpacity(0.2),
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      Color(0xFFE91E63),
-                    ),
+                    backgroundColor: _blueWaterColor.withOpacity(0.2),
+                    valueColor: AlwaysStoppedAnimation<Color>(_blueWaterColor),
                   ),
                 ),
                 Column(
@@ -163,7 +168,7 @@ class _WaterPageState extends State<WaterPage> {
                       "Cel: $_waterTarget ml",
                       style: GoogleFonts.poppins(
                         fontSize: 14,
-                        color: Colors.grey[600],
+                        color: Colors.grey[700],
                       ),
                     ),
                   ],
@@ -179,7 +184,7 @@ class _WaterPageState extends State<WaterPage> {
                   icon: const Icon(Icons.local_drink),
                   label: const Text("250 ml"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE91E63),
+                    backgroundColor: _blueWaterColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -191,7 +196,7 @@ class _WaterPageState extends State<WaterPage> {
                   icon: const Icon(Icons.water_drop),
                   label: const Text("500 ml"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFC2185B), // Ciemniejszy róż
+                    backgroundColor: const Color.fromARGB(255, 34, 107, 163),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -202,16 +207,17 @@ class _WaterPageState extends State<WaterPage> {
             ),
             TextButton.icon(
               onPressed: _showCustomWaterDialog,
-              icon: const Icon(Icons.add, color: Color(0xFFE91E63)),
-              label: const Text(
+              icon: Icon(Icons.add, color: _blueWaterColor),
+              label: Text(
                 "Dodaj inną ilość",
                 style: TextStyle(
-                  color: Color(0xFFE91E63),
+                  color: _blueWaterColor,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
               ),
             ),
+            const Spacer(),
             const Divider(height: 30, thickness: 1.5),
             Align(
               alignment: Alignment.centerLeft,
@@ -231,7 +237,7 @@ class _WaterPageState extends State<WaterPage> {
                       child: Text(
                         "Jeszcze nic dzisiaj nie wypiłeś/aś.",
                         style: TextStyle(
-                          color: Colors.grey[500],
+                          color: Colors.grey[600],
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -249,12 +255,10 @@ class _WaterPageState extends State<WaterPage> {
                           ),
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: const Color(
-                                0xFFE91E63,
-                              ).withOpacity(0.15),
-                              child: const Icon(
+                              backgroundColor: _blueWaterColor.withOpacity(0.15),
+                              child: Icon(
                                 Icons.water_drop,
-                                color: Color(0xFFE91E63),
+                                color: _blueWaterColor,
                               ),
                             ),
                             title: Text(

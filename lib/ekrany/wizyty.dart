@@ -234,17 +234,20 @@ class _WizytyPageState extends State<WizytyPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFFFF5F8),
-
       appBar: AppBar(
-        backgroundColor: const Color(0xFFE91E63),
-        foregroundColor: Colors.white,
-        title: Text(
-          "Nawodnienie",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 32),
-        ),
+        backgroundColor: const Color(0xFFE91E63), 
         centerTitle: true,
+        title: const Text(
+          "Wizyty lekarskie",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 26, 
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
+          ),
+        ),
       ),
 
       floatingActionButton: FloatingActionButton(
@@ -264,11 +267,13 @@ class _WizytyPageState extends State<WizytyPage> {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 14),
                   child: Card(
+                    color: Colors.white, 
                     elevation: 10,
                     shadowColor: Colors.pink.withOpacity(0.2),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
+                   
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(

@@ -75,7 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return weight / (h * h);
   }
 
-  Future<void> saveProfile() async {
+Future<void> saveProfile() async {
     await storage.saveProfile({
       'name': nameController.text,
       'age': ageController.text,
@@ -84,22 +84,18 @@ class _ProfilePageState extends State<ProfilePage> {
       'blood': bloodController.text,
     });
 
-    final double? weight = double.tryParse(weightController.text);
-    final int? age = int.tryParse(ageController.text);
-    final double? height = double.tryParse(heightController.text);
+    String weightText = weightController.text.replaceAll(',', '.');
+    String heightText = heightController.text.replaceAll(',', '.');
+
+    final double? weight = double.tryParse(weightText);
+    final int? age = int.tryParse(ageController.text) ?? 20;
+    final double? height = double.tryParse(heightText);
 
     double water = 0.0;
     String calculatedBmi = "-";
 
-    if (weight != null && age != null) {
-      water = calculateWaterIntake(weight: weight, age: age);
-    }
-
-    if (weight != null && height != null && height > 0) {
-      calculatedBmi = calculateBMI(
-        weight: weight,
-        height: height,
-      ).toStringAsFixed(1);
+    if (weight != null) {
+      water = calculateWaterIntake(weight: weight, age: age!);
     }
 
     if (weight != null && height != null && height > 0) {
@@ -111,7 +107,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
     await storage.saveWaterGoal(water);
 
-    // Aktualizujemy stan UI dla obu wartości jednocześnie
     setState(() {
       waterResult = water;
       bmiResult = calculatedBmi;
@@ -136,7 +131,7 @@ class _ProfilePageState extends State<ProfilePage> {
           "Mój Asystent Zdrowia",
           style: TextStyle(
             color: Colors.white,
-            fontSize: 22,
+            fontSize: 26,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.3,
           ),
@@ -275,7 +270,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     "${waterResult.toStringAsFixed(2)} L",
                     style: const TextStyle(
                       fontSize: 30,
-                      color: Colors.blue,
+                      color: Color.fromARGB(255, 49, 132, 199),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
