@@ -59,7 +59,7 @@ class WodaStorage {
     await _saveWpisy(wszystkie);
   }
 
-//Wstawienie do tabeli 'wpda_wpisy' nowej ilości płynów
+//Wstawienie do listy 'wpda_wpisy' nowej ilości płynów
   Future<int> dodajWode(int iloscMl) async {
     DateTime now = DateTime.now();
     String dzisiaj = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
