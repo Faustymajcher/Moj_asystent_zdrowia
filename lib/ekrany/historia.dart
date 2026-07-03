@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../baza/baza_danych.dart';
+
 import '../baza/woda_storage.dart';
 import '../baza/wizyta_storage.dart';
 import '../modele/wizyta.dart';
@@ -25,8 +25,15 @@ class _HistoryPageState extends State<HistoryPage> {
     final storage = WizytaStorage();
 
     setState(() {
+<<<<<<< HEAD
       _historiaWody = BazaDanych.instance.pobierzHistorieWody();
       //_historiaLekow = BazaDanych.instance.pobierzHistorieLekow();
+=======
+      // Pobieranie danych z plików Storage
+      _historiaWody = WodaStorage.instance.pobierzHistorieWody();
+     // _historiaLekow = LekiStorage.instance.pobierzHistorieLekow();
+      _historiaWizyt = WizytaStorage().loadWizyty(); 
+>>>>>>> 7f7f7d53a874e6b931c959d79cf65679ad61085f
     });
   }
 
@@ -41,6 +48,13 @@ class _HistoryPageState extends State<HistoryPage> {
           backgroundColor: const Color(0xFFE91E63),
           foregroundColor: Colors.white,
           elevation: 0,
+          // Przycisk odświeżenia
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              onPressed: _pobierzWszystkieDane,
+            ),
+          ],
           title: const Text(
             "Moja Historia",
             style: TextStyle(
