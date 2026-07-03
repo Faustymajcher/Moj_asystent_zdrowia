@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../baza/woda_storage.dart';
 import '../baza/wizyta_storage.dart';
+import '../baza/baza_danych.dart';
 import '../modele/wizyta.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -25,15 +26,8 @@ class _HistoryPageState extends State<HistoryPage> {
     final storage = WizytaStorage();
 
     setState(() {
-<<<<<<< HEAD
       _historiaWody = BazaDanych.instance.pobierzHistorieWody();
       //_historiaLekow = BazaDanych.instance.pobierzHistorieLekow();
-=======
-      // Pobieranie danych z plików Storage
-      _historiaWody = WodaStorage.instance.pobierzHistorieWody();
-     // _historiaLekow = LekiStorage.instance.pobierzHistorieLekow();
-      _historiaWizyt = WizytaStorage().loadWizyty(); 
->>>>>>> 7f7f7d53a874e6b931c959d79cf65679ad61085f
     });
   }
 
