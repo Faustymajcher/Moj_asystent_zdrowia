@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../baza/baza_danych.dart';
+
 import '../baza/woda_storage.dart';
+import '../baza/wizyta_storage.dart';
 import '../modele/wizyta.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -24,9 +25,10 @@ class _HistoryPageState extends State<HistoryPage> {
 
   void _pobierzWszystkieDane() {
     setState(() {
-      _historiaWody = BazaDanych.instance.pobierzHistorieWody();
-      //_historiaLekow = BazaDanych.instance.pobierzHistorieLekow();
-      _historiaWizyt = BazaDanych.instance.pobierzWizyty();
+      // Pobieranie danych z plików Storage
+      _historiaWody = WodaStorage.instance.pobierzHistorieWody();
+     // _historiaLekow = LekiStorage.instance.pobierzHistorieLekow();
+      _historiaWizyt = WizytaStorage().loadWizyty(); 
     });
   }
 
@@ -41,6 +43,13 @@ class _HistoryPageState extends State<HistoryPage> {
           backgroundColor: const Color(0xFFE91E63),
           foregroundColor: Colors.white,
           elevation: 0,
+          // Przycisk odświeżenia
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              onPressed: _pobierzWszystkieDane,
+            ),
+          ],
           title: const Text(
             "Moja Historia",
             style: TextStyle(
