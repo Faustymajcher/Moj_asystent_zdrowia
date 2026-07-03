@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:moj_asystent_zdrowia/baza/profile_storage.dart';
 
 void main() {
+  //test do ładowania profilu; czy jeśli nie ma danych to zwraca empty
   test('funkcja loadProfile() zwraca null jeśli nie ma danych', () async {
     //reset SharedPreferences, żeby pamięć była pusta
     SharedPreferences.setMockInitialValues({});
