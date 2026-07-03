@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../modele/wizyta.dart';
-import '../modele/woda_wpis.dart'; 
+import '../modele/woda_wpis.dart';
 
 class BazaDanych {
   static final BazaDanych instance = BazaDanych._init();
@@ -22,17 +22,7 @@ class BazaDanych {
   }
 
   Future _createDB(Database db, int version) async {
-    // Tabela wizyt
-    await db.execute('''
-      CREATE TABLE wizyty(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        data TEXT NOT NULL,
-        lekarz TEXT NOT NULL,
-        miejsce TEXT NOT NULL,
-        notatki TEXT
-      )
-    ''');
-//Tabela dla nawodnienia
+    //Tabela dla nawodnienia
     await db.execute('''
       CREATE TABLE woda_wpisy(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,7 +36,11 @@ class BazaDanych {
   //FUNKCJE DLA WIZYT
   Future<int> dodajWizyte(Wizyta wizyta) async {
     final db = await instance.database;
-    return await db.insert('wizyty', wizyta.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    return await db.insert(
+      'wizyty',
+      wizyta.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<Wizyta>> pobierzWizyty() async {
@@ -60,13 +54,23 @@ class BazaDanych {
     final wszystkie = await db.query('wizyty');
     return wszystkie
         .map((e) => Wizyta.fromMap(e))
-        .where((w) => w.data.year == data.year && w.data.month == data.month && w.data.day == data.day)
+        .where(
+          (w) =>
+              w.data.year == data.year &&
+              w.data.month == data.month &&
+              w.data.day == data.day,
+        )
         .toList();
   }
 
   Future<int> aktualizujWizyte(Wizyta wizyta) async {
     final db = await instance.database;
-    return await db.update('wizyty', wizyta.toMap(), where: 'id = ?', whereArgs: [wizyta.id]);
+    return await db.update(
+      'wizyty',
+      wizyta.toMap(),
+      where: 'id = ?',
+      whereArgs: [wizyta.id],
+    );
   }
 
   Future<int> usunWizyte(int id) async {
@@ -74,7 +78,7 @@ class BazaDanych {
     return await db.delete('wizyty', where: 'id = ?', whereArgs: [id]);
   }
 
-  //FUNKCJE DLA WODY 
+  //FUNKCJE DLA WODY
   Future<int> dodajWpisWody(WodaWpis wpis) async {
     final db = await instance.database;
     return await db.insert('woda_wpisy', wpis.toMap());
@@ -87,13 +91,20 @@ class BazaDanych {
 
   Future<List<WodaWpis>> pobierzWpisyWodyZDnia(String data) async {
     final db = await instance.database;
-    final result = await db.query('woda_wpisy', where: 'data = ?', whereArgs: [data], orderBy: 'id DESC');
+    final result = await db.query(
+      'woda_wpisy',
+      where: 'data = ?',
+      whereArgs: [data],
+      orderBy: 'id DESC',
+    );
     return result.map((e) => WodaWpis.fromMap(e)).toList();
   }
 
   Future<List<Map<String, dynamic>>> pobierzHistorieWody() async {
     final db = await instance.database;
-    return await db.rawQuery('SELECT data, SUM(ilosc) as suma FROM woda_wpisy GROUP BY data ORDER BY data DESC');
+    return await db.rawQuery(
+      'SELECT data, SUM(ilosc) as suma FROM woda_wpisy GROUP BY data ORDER BY data DESC',
+    );
   }
 
   Future close() async {
