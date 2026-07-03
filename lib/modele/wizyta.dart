@@ -1,11 +1,16 @@
+//przepływ danych
+//zapis; Wizyta -> Map -> JSON -> SharedPreferences
+//odczyt; SharedPreferences -> JSON -> Map -> Wizyta
+
 class Wizyta {
-  int? id;
-  DateTime data;
-  String lekarz;
-  String miejsce;
-  String notatki;
+  int? id; //numer, może być null
+  DateTime data; //data wizyty
+  String lekarz; //lekarz np. dr Kowalski
+  String miejsce; //miejsce wizyty
+  String notatki; //notatki dla użytkownika/czki
 
   Wizyta({
+    //konstruktor
     this.id,
     required this.data,
     required this.lekarz,
@@ -14,6 +19,7 @@ class Wizyta {
   });
 
   Map<String, dynamic> toMap() {
+    //funkcja do zamiany obiektu Wizyta na mapę, bo Shared Preferences nie zapisuje obiektów, tylko tekst
     return {
       'id': id,
       'data': data.toIso8601String(),
@@ -24,6 +30,7 @@ class Wizyta {
   }
 
   factory Wizyta.fromMap(Map<String, dynamic> map) {
+    //zamiana mapy na obiekt Wizyta
     return Wizyta(
       id: map['id'],
       data: DateTime.parse(map['data']),

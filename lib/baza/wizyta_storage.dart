@@ -8,7 +8,7 @@ class WizytaStorage {
     //pobranie dostępu do pamięci
     final prefs = await SharedPreferences.getInstance();
 
-    //zamiana listy wizyt na map, a potem map na JSON
+    //zamiana listy wizyt na map, a potem map na JSON, bo nie zapisuje się obiektów
     final List<String> encoded = wizyty
         .map((w) => jsonEncode(w.toMap()))
         .toList();
