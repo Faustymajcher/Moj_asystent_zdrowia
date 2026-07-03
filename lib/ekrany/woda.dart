@@ -12,16 +12,19 @@ class WaterPage extends StatefulWidget {
 }
 
 class _WaterPageState extends State<WaterPage> {
+  //Ustawienie domyslnego celu wody, bez przeliczania z wagi
   int _waterTarget = 2000;
   List<WodaWpis> _todayDrinks = [];
 
   final Color _blueWaterColor = const Color.fromARGB(255, 49, 132, 199);
 
+//Data
   String get _todayDate {
     DateTime now = DateTime.now();
     return "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
   }
 
+//Pętla zliczająca ilość wody w ciągu dnia
   int get _drunkWater {
     int total = 0;
     for (var drink in _todayDrinks) {
@@ -36,6 +39,7 @@ class _WaterPageState extends State<WaterPage> {
     _loadSettingsAndData();
   }
 
+//Wczytywanie celu z ekranu głównego
   Future<void> _loadSettingsAndData() async {
     final storage = ProfileStorage();
     double savedGoal = await storage.loadWaterGoal();
@@ -48,9 +52,10 @@ class _WaterPageState extends State<WaterPage> {
       }
     });
 
-    _refreshDrinks();
+    _refreshDrinks();//Ładowanie wpisów/odświeżenie ekranu 
   }
 
+//Pobranie dzisiejszej ilości wody z bazy SQL
   Future<void> _refreshDrinks() async {
     final wpisy = await BazaDanych.instance.pobierzWpisyWodyZDnia(_todayDate);
     setState(() {
@@ -58,6 +63,7 @@ class _WaterPageState extends State<WaterPage> {
     });
   }
 
+//Nowy wpis z godziną, przesyłanie go do bazy
   Future<void> _addWater(int amount) async {
     DateTime now = DateTime.now();
     String godzina =
@@ -66,14 +72,16 @@ class _WaterPageState extends State<WaterPage> {
     final wpis = WodaWpis(data: _todayDate, godzina: godzina, ilosc: amount);
 
     await BazaDanych.instance.dodajWpisWody(wpis);
-    _refreshDrinks();
+    _refreshDrinks();//Odświeżenie ekrany po dodaniu
   }
 
+//Usuwanie wpisu, po kliknięciu kosza
   Future<void> _removeDrink(int id) async {
     await BazaDanych.instance.usunWpisWody(id);
     _refreshDrinks();
   }
 
+//Dodanie własnej ilości wody
   void _showCustomWaterDialog() {
     TextEditingController amountController = TextEditingController();
 
@@ -117,8 +125,10 @@ class _WaterPageState extends State<WaterPage> {
     );
   }
 
+//Interfejs graficzny
   @override
   Widget build(BuildContext context) {
+    //Procentowe obliczanie koła
     double progress = _waterTarget > 0 ? _drunkWater / _waterTarget : 0.0;
     if (progress > 1.0) progress = 1.0;
 
